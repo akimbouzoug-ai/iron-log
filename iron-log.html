@@ -1,0 +1,735 @@
+<!DOCTYPE html>
+<html lang="fr">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0" />
+  <meta name="apple-mobile-web-app-capable" content="yes" />
+  <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+  <title>IRON LOG</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link href="https://fonts.googleapis.com/css2?family=Bebas+Neue&family=DM+Sans:wght@300;400;500;600&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --bg: #0d0d0d;
+      --surface: #161616;
+      --card: #1c1c1c;
+      --border: #2a2a2a;
+      --accent: #e8ff3c;
+      --accent2: #ff5a1f;
+      --text: #f0f0f0;
+      --muted: #666;
+      --green: #39d98a;
+      --red: #ff4d4d;
+      --radius: 12px;
+    }
+
+    *, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; }
+
+    html { -webkit-tap-highlight-color: transparent; }
+
+    body {
+      background: var(--bg);
+      color: var(--text);
+      font-family: 'DM Sans', -apple-system, sans-serif;
+      min-height: 100vh;
+      min-height: -webkit-fill-available;
+      overscroll-behavior: none;
+    }
+
+    .bebas { font-family: 'Bebas Neue', 'DM Sans', sans-serif; letter-spacing: .04em; }
+
+    /* ── Layout ── */
+    #app { max-width: 640px; margin: 0 auto; padding: 0 16px 120px; }
+
+    header {
+      padding: 36px 0 20px;
+      border-bottom: 1px solid #1f1f1f;
+      display: flex;
+      align-items: flex-end;
+      justify-content: space-between;
+    }
+    .logo { display: flex; align-items: flex-end; gap: 8px; }
+    .logo-iron { font-family: 'Bebas Neue', sans-serif; font-size: 46px; color: var(--accent); line-height: 1; }
+    .logo-log  { font-family: 'Bebas Neue', sans-serif; font-size: 46px; line-height: 1; }
+    .session-count { font-size: 12px; color: var(--muted); font-weight: 500; }
+
+    /* ── Nav ── */
+    nav {
+      display: flex;
+      gap: 8px;
+      padding: 14px 0;
+      overflow-x: auto;
+      -webkit-overflow-scrolling: touch;
+      scrollbar-width: none;
+    }
+    nav::-webkit-scrollbar { display: none; }
+
+    .tab {
+      white-space: nowrap;
+      background: #1a1a1a;
+      border: 1px solid var(--border);
+      border-radius: 20px;
+      padding: 6px 16px;
+      font-size: 13px;
+      color: var(--muted);
+      cursor: pointer;
+      font-family: 'DM Sans', sans-serif;
+      transition: all .15s;
+      -webkit-appearance: none;
+      min-height: 36px;
+    }
+    .tab.active {
+      background: var(--accent);
+      border-color: var(--accent);
+      color: #000;
+      font-weight: 600;
+    }
+
+    /* ── Views ── */
+    .view { display: none; animation: fadeIn .25s ease forwards; }
+    .view.active { display: block; }
+    @keyframes fadeIn { from { opacity:0; transform:translateY(5px); } to { opacity:1; transform:none; } }
+
+    /* ── Cards ── */
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 16px;
+      margin-bottom: 12px;
+    }
+    .card.highlight { border-color: var(--accent); }
+
+    /* ── Form elements ── */
+    label { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .07em; display: block; margin-bottom: 6px; }
+
+    input, select, textarea {
+      background: #111;
+      border: 1px solid var(--border);
+      color: var(--text);
+      border-radius: 8px;
+      padding: 12px 14px;
+      font-family: 'DM Sans', sans-serif;
+      font-size: 15px;
+      outline: none;
+      width: 100%;
+      -webkit-appearance: none;
+      transition: border-color .2s;
+    }
+    input:focus, select:focus { border-color: var(--accent); }
+    input[type="number"] { text-align: center; }
+    select { background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' width='12' height='8' viewBox='0 0 12 8'%3E%3Cpath d='M1 1l5 5 5-5' stroke='%23666' stroke-width='1.5' fill='none' stroke-linecap='round'/%3E%3C/svg%3E"); background-repeat: no-repeat; background-position: right 14px center; padding-right: 36px; }
+
+    .row2 { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .row3 { display: grid; grid-template-columns: 1fr 1fr auto; gap: 8px; align-items: center; }
+
+    /* ── Buttons ── */
+    .btn {
+      display: inline-flex; align-items: center; justify-content: center;
+      border: none; border-radius: 8px; cursor: pointer;
+      font-family: 'DM Sans', sans-serif; font-weight: 600;
+      transition: all .15s; -webkit-appearance: none;
+      min-height: 44px; padding: 0 20px; font-size: 14px;
+    }
+    .btn-primary { background: var(--accent); color: #000; width: 100%; font-size: 15px; border-radius: 10px; min-height: 50px; }
+    .btn-primary:active { transform: scale(.98); opacity: .85; }
+    .btn-primary.saved { background: var(--green); color: #fff; }
+
+    .btn-ghost {
+      background: transparent; color: var(--muted);
+      border: 1px dashed var(--border); width: 100%;
+      font-weight: 500; font-size: 14px;
+    }
+    .btn-ghost:active { border-color: var(--accent); color: var(--accent); }
+
+    .btn-add-set {
+      background: #111; border: 1px solid var(--border);
+      color: var(--muted); border-radius: 6px;
+      font-size: 13px; height: 36px; padding: 0 14px;
+      width: 100%; margin-top: 6px;
+    }
+
+    .btn-del {
+      background: none; border: none;
+      color: #444; font-size: 20px;
+      cursor: pointer; padding: 0;
+      min-width: 32px; min-height: 44px;
+      display: flex; align-items: center; justify-content: center;
+    }
+    .btn-del:active { color: var(--red); }
+
+    .btn-danger {
+      background: transparent; color: var(--red);
+      border: 1px solid #3a1a1a; border-radius: 6px;
+      font-size: 12px; padding: 0 14px;
+      font-family: 'DM Sans', sans-serif;
+      cursor: pointer; min-height: 36px;
+    }
+    .btn-danger:active { background: #3a1a1a; }
+
+    /* ── Exercise block ── */
+    .ex-header { display: flex; gap: 8px; align-items: center; margin-bottom: 10px; }
+    .ex-header select { flex: 1; font-weight: 600; }
+    .ex-header .unit-sel { width: 72px; flex-shrink: 0; }
+
+    .sets-header {
+      display: grid;
+      grid-template-columns: 28px 1fr 1fr 32px;
+      gap: 6px; margin-bottom: 6px;
+    }
+    .sets-header span { font-size: 10px; color: var(--muted); text-align: center; }
+
+    .set-row {
+      display: grid;
+      grid-template-columns: 28px 1fr 1fr 32px;
+      gap: 6px; align-items: center; margin-bottom: 6px;
+    }
+    .set-num { font-size: 12px; color: var(--muted); text-align: center; font-weight: 600; }
+
+    .pr-hint { font-size: 12px; color: var(--muted); margin: -4px 0 8px; }
+    .pr-hint strong { color: var(--accent2); }
+
+    .pr-badge {
+      background: var(--accent2); color: #fff;
+      font-size: 9px; font-weight: 700;
+      padding: 2px 6px; border-radius: 20px;
+      margin-left: 6px; vertical-align: middle;
+    }
+
+    /* ── History ── */
+    .session-item {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      margin-bottom: 10px;
+      overflow: hidden;
+      transition: border-color .2s;
+    }
+    .session-item.open { border-color: #333; }
+
+    .session-head {
+      padding: 14px 16px;
+      display: flex; align-items: center; gap: 10px;
+      cursor: pointer; user-select: none;
+    }
+    .session-title { font-weight: 600; font-size: 15px; }
+    .session-meta { font-size: 12px; color: var(--muted); margin-top: 2px; }
+    .session-arrow { margin-left: auto; color: var(--muted); font-size: 14px; }
+
+    .session-body {
+      display: none;
+      border-top: 1px solid var(--border);
+      padding: 12px 16px 16px;
+    }
+    .session-item.open .session-body { display: block; }
+
+    .session-note { font-size: 13px; color: var(--muted); font-style: italic; margin-bottom: 10px; }
+
+    .ex-detail { margin-bottom: 12px; }
+    .ex-detail-name { font-size: 13px; font-weight: 600; margin-bottom: 6px; }
+    .sets-chips { display: flex; flex-wrap: wrap; gap: 6px; }
+    .set-chip {
+      background: #111; border: 1px solid var(--border);
+      border-radius: 6px; padding: 5px 10px; font-size: 12px;
+    }
+
+    /* ── PRs ── */
+    .pr-item {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: 10px; padding: 14px 16px;
+      display: flex; align-items: center;
+      margin-bottom: 8px;
+    }
+    .pr-name { font-weight: 600; font-size: 14px; }
+    .pr-date { font-size: 11px; color: var(--muted); margin-top: 2px; }
+    .pr-val { margin-left: auto; text-align: right; }
+    .pr-val .num { font-family: 'Bebas Neue', sans-serif; font-size: 30px; color: var(--accent); line-height: 1; }
+    .pr-val .unit { font-size: 13px; color: var(--muted); margin-left: 4px; }
+
+    /* ── Stats ── */
+    .kpi-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-bottom: 14px; }
+    .kpi {
+      background: var(--card); border: 1px solid var(--border);
+      border-radius: var(--radius); padding: 16px;
+      text-align: center;
+    }
+    .kpi-icon { font-size: 22px; margin-bottom: 4px; }
+    .kpi-val { font-family: 'Bebas Neue', sans-serif; font-size: 32px; color: var(--accent); line-height: 1; }
+    .kpi-label { font-size: 11px; color: var(--muted); margin-top: 4px; }
+
+    .chart-bars { display: flex; gap: 6px; align-items: flex-end; height: 80px; }
+    .bar-wrap { flex: 1; display: flex; flex-direction: column; align-items: center; gap: 4px; }
+    .bar { width: 100%; background: var(--accent); border-radius: 4px 4px 0 0; min-height: 4px; transition: height .3s; }
+    .bar.dim { opacity: .4; }
+    .bar-label { font-size: 9px; color: var(--muted); }
+
+    .muscle-row { display: flex; align-items: center; gap: 10px; margin-bottom: 8px; }
+    .muscle-name { font-size: 13px; min-width: 100px; }
+    .muscle-bar-bg { flex: 1; height: 6px; background: #222; border-radius: 3px; overflow: hidden; }
+    .muscle-bar-fill { height: 100%; background: var(--accent); border-radius: 3px; transition: width .4s; }
+    .muscle-count { font-size: 12px; color: var(--muted); min-width: 20px; text-align: right; }
+
+    /* ── Empty state ── */
+    .empty { text-align: center; color: var(--muted); padding: 60px 0; font-size: 14px; line-height: 1.8; }
+    .empty-icon { font-size: 48px; margin-bottom: 12px; }
+
+    /* ── Section title ── */
+    .section-title { font-size: 11px; color: var(--muted); text-transform: uppercase; letter-spacing: .08em; margin-bottom: 12px; }
+  </style>
+</head>
+<body>
+<div id="app">
+
+  <!-- Header -->
+  <header>
+    <div class="logo">
+      <span class="logo-iron">IRON</span>
+      <span class="logo-log">LOG</span>
+    </div>
+    <span class="session-count" id="session-count">0 séance</span>
+  </header>
+
+  <!-- Nav -->
+  <nav>
+    <button class="tab active" data-view="log">➕ Séance</button>
+    <button class="tab" data-view="history">📋 Historique</button>
+    <button class="tab" data-view="prs">🏆 PRs</button>
+    <button class="tab" data-view="stats">📊 Stats</button>
+  </nav>
+
+  <!-- Views -->
+  <div id="view-log" class="view active"></div>
+  <div id="view-history" class="view"></div>
+  <div id="view-prs" class="view"></div>
+  <div id="view-stats" class="view"></div>
+
+</div>
+
+<script>
+// ── Data ─────────────────────────────────────────────────────────────────────
+const STORAGE_KEY = 'ironlog_sessions_v1';
+const PR_KEY      = 'ironlog_prs_v1';
+
+const EXERCISES = {
+  'Tout':       ['Développé couché','Squat','Soulevé de terre','Tractions','Rowing barre','Développé militaire','Curl biceps','Extension triceps','Leg press','Fentes'],
+  'Pectoraux':  ['Développé couché','Développé incliné','Développé décliné','Écarté haltères','Écarté câbles','Pompes lestées','Dips'],
+  'Dos':        ['Tractions','Rowing barre','Rowing haltère','Tirage vertical','Soulevé de terre','T-bar row','Tirage câble assis'],
+  'Épaules':    ['Développé militaire','Arnold press','Élévations latérales','Oiseau','Face pull','Élévations avant'],
+  'Bras':       ['Curl barre','Curl haltères','Curl marteau','Curl câble','Extension triceps poulie','Skullcrusher','Dips','Barre EZ'],
+  'Jambes':     ['Squat','Leg press','Fentes avant','Fentes bulgares','Leg curl','Leg extension','Mollets debout','Mollets assis','Hip thrust'],
+  'Abdos':      ['Crunchs','Planche','Relevés de jambes','Russian twist','Roue abdominale','Crunchs câble'],
+  'Cardio':     ['Course','Vélo','Rameur','Elliptique','Corde à sauter','HIIT'],
+};
+
+let sessions = [];
+let prs = {};
+
+function load() {
+  try { const d = localStorage.getItem(STORAGE_KEY); if (d) sessions = JSON.parse(d); } catch(e) {}
+  try { const d = localStorage.getItem(PR_KEY);      if (d) prs = JSON.parse(d); }      catch(e) {}
+}
+function save() {
+  try { localStorage.setItem(STORAGE_KEY, JSON.stringify(sessions)); } catch(e) {}
+  try { localStorage.setItem(PR_KEY,      JSON.stringify(prs));      } catch(e) {}
+}
+
+function updatePRs(session) {
+  session.exercises.forEach(ex => {
+    ex.sets.forEach(set => {
+      const w = parseFloat(set.weight) || 0;
+      if (w > 0 && (!prs[ex.name] || w > prs[ex.name].weight)) {
+        prs[ex.name] = { weight: w, unit: ex.unit || 'kg', date: session.date };
+      }
+    });
+  });
+}
+
+function totalVol(session) {
+  return (session.exercises || []).reduce((a, ex) =>
+    a + ex.sets.reduce((b, s) => b + (parseFloat(s.reps)||0)*(parseFloat(s.weight)||0), 0), 0);
+}
+
+function fmtDate(iso) {
+  const d = new Date(iso + 'T12:00:00');
+  return d.toLocaleDateString('fr-FR', { day:'2-digit', month:'short', year:'numeric' });
+}
+
+function todayISO() {
+  return new Date().toISOString().slice(0,10);
+}
+
+// ── View router ───────────────────────────────────────────────────────────────
+let currentView = 'log';
+
+document.querySelectorAll('.tab').forEach(btn => {
+  btn.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(b => b.classList.remove('active'));
+    btn.classList.add('active');
+    currentView = btn.dataset.view;
+    renderAll();
+  });
+});
+
+function renderAll() {
+  updateCount();
+  if (currentView === 'log')     renderLog();
+  if (currentView === 'history') renderHistory();
+  if (currentView === 'prs')     renderPRs();
+  if (currentView === 'stats')   renderStats();
+  document.querySelectorAll('.view').forEach(v => {
+    v.classList.toggle('active', v.id === 'view-' + currentView);
+  });
+}
+
+function updateCount() {
+  const el = document.getElementById('session-count');
+  el.textContent = sessions.length + ' séance' + (sessions.length > 1 ? 's' : '');
+}
+
+// ── LOG VIEW ──────────────────────────────────────────────────────────────────
+let logExercises = [];
+let logDate = todayISO();
+let logMuscle = 'Tout';
+let logNote = '';
+
+function renderLog() {
+  const v = document.getElementById('view-log');
+  v.innerHTML = '';
+
+  // Date + muscle + note card
+  const topCard = document.createElement('div');
+  topCard.className = 'card';
+  topCard.innerHTML = `
+    <div class="row2" style="margin-bottom:10px">
+      <div>
+        <label>Date</label>
+        <input type="date" id="log-date" value="${logDate}" />
+      </div>
+      <div>
+        <label>Groupe musculaire</label>
+        <select id="log-muscle">
+          ${Object.keys(EXERCISES).map(m => `<option${m===logMuscle?' selected':''}>${m}</option>`).join('')}
+        </select>
+      </div>
+    </div>
+    <div>
+      <label>Note (optionnel)</label>
+      <input type="text" id="log-note" placeholder="Ressenti, RPE, commentaire…" value="${logNote}" />
+    </div>
+  `;
+  v.appendChild(topCard);
+
+  topCard.querySelector('#log-date').addEventListener('change', e => { logDate = e.target.value; });
+  topCard.querySelector('#log-note').addEventListener('input', e => { logNote = e.target.value; });
+  topCard.querySelector('#log-muscle').addEventListener('change', e => {
+    logMuscle = e.target.value;
+    // Update exercise selects
+    logExercises.forEach(ex => {
+      const avail = EXERCISES[logMuscle];
+      if (!avail.includes(ex.name)) ex.name = avail[0];
+    });
+    renderLog();
+  });
+
+  // Exercises
+  logExercises.forEach((ex, idx) => {
+    const avail = EXERCISES[logMuscle];
+    const card = document.createElement('div');
+    card.className = 'card';
+
+    // Check current PR
+    const curPR = prs[ex.name];
+    const prHtml = curPR
+      ? `<div class="pr-hint">PR actuel : <strong>${curPR.weight} ${curPR.unit}</strong> <span style="opacity:.5">(${fmtDate(curPR.date)})</span></div>`
+      : '';
+
+    const setsHtml = ex.sets.map((s, si) => {
+      const isPR = curPR && parseFloat(s.weight) > curPR.weight;
+      return `
+        <div class="set-row">
+          <span class="set-num">${si+1}</span>
+          <input type="number" inputmode="numeric" placeholder="12" value="${s.reps}"
+            data-ex="${idx}" data-si="${si}" data-field="reps" />
+          <input type="number" inputmode="decimal" placeholder="0" value="${s.weight}"
+            data-ex="${idx}" data-si="${si}" data-field="weight"
+            style="${isPR ? 'border-color:var(--accent2)' : ''}" />
+          <button class="btn-del" data-del-set="${idx}" data-si="${si}">−</button>
+        </div>
+      `;
+    }).join('');
+
+    card.innerHTML = `
+      <div class="ex-header">
+        <select data-ex-name="${idx}">
+          ${avail.map(a => `<option${a===ex.name?' selected':''}>${a}</option>`).join('')}
+        </select>
+        <select class="unit-sel" data-ex-unit="${idx}">
+          ${['kg','lbs','min'].map(u => `<option${u===ex.unit?' selected':''}>${u}</option>`).join('')}
+        </select>
+        <button class="btn-del" data-del-ex="${idx}">✕</button>
+      </div>
+      ${prHtml}
+      <div class="sets-header">
+        <span>#</span><span>Reps</span><span>Charge</span><span></span>
+      </div>
+      <div id="sets-${idx}">${setsHtml}</div>
+      <button class="btn-add-set" data-add-set="${idx}">+ Série</button>
+    `;
+    v.appendChild(card);
+
+    // Events
+    card.querySelector(`[data-ex-name="${idx}"]`).addEventListener('change', e => {
+      logExercises[idx].name = e.target.value;
+      renderLog();
+    });
+    card.querySelector(`[data-ex-unit="${idx}"]`).addEventListener('change', e => {
+      logExercises[idx].unit = e.target.value;
+    });
+    card.querySelector(`[data-del-ex="${idx}"]`).addEventListener('click', () => {
+      logExercises.splice(idx, 1);
+      renderLog();
+    });
+    card.querySelector(`[data-add-set="${idx}"]`).addEventListener('click', () => {
+      logExercises[idx].sets.push({ reps:'', weight:'' });
+      renderLog();
+    });
+    card.querySelectorAll('[data-field]').forEach(inp => {
+      inp.addEventListener('input', e => {
+        const ei = +e.target.dataset.ex;
+        const si = +e.target.dataset.si;
+        const f  = e.target.dataset.field;
+        logExercises[ei].sets[si][f] = e.target.value;
+      });
+    });
+    card.querySelectorAll('[data-del-set]').forEach(btn => {
+      btn.addEventListener('click', e => {
+        const ei = +e.target.dataset.delSet;
+        const si = +e.target.dataset.si;
+        if (logExercises[ei].sets.length > 1) {
+          logExercises[ei].sets.splice(si, 1);
+          renderLog();
+        }
+      });
+    });
+  });
+
+  // Add exercise button
+  const addBtn = document.createElement('button');
+  addBtn.className = 'btn-ghost';
+  addBtn.style.marginBottom = '10px';
+  addBtn.textContent = '+ Ajouter un exercice';
+  addBtn.addEventListener('click', () => {
+    const avail = EXERCISES[logMuscle];
+    logExercises.push({ name: avail[0], unit: 'kg', sets: [{ reps:'', weight:'' }] });
+    renderLog();
+  });
+  v.appendChild(addBtn);
+
+  // Save button
+  if (logExercises.length > 0) {
+    const saveBtn = document.createElement('button');
+    saveBtn.id = 'save-btn';
+    saveBtn.className = 'btn btn-primary';
+    saveBtn.textContent = 'Enregistrer la séance';
+    saveBtn.addEventListener('click', () => {
+      const session = {
+        id: Date.now(),
+        date: logDate,
+        muscle: logMuscle,
+        note: logNote,
+        exercises: JSON.parse(JSON.stringify(logExercises)),
+      };
+      sessions.unshift(session);
+      updatePRs(session);
+      save();
+
+      // Reset
+      logExercises = [];
+      logNote = '';
+      logDate = todayISO();
+
+      saveBtn.textContent = '✓ Séance enregistrée !';
+      saveBtn.classList.add('saved');
+      setTimeout(() => renderLog(), 1800);
+      updateCount();
+    });
+    v.appendChild(saveBtn);
+  }
+}
+
+// ── HISTORY VIEW ──────────────────────────────────────────────────────────────
+let openSession = null;
+
+function renderHistory() {
+  const v = document.getElementById('view-history');
+  v.innerHTML = '';
+
+  if (!sessions.length) {
+    v.innerHTML = `<div class="empty"><div class="empty-icon">🏋️</div>Aucune séance enregistrée.<br>Commence par logger ton entraînement !</div>`;
+    return;
+  }
+
+  sessions.forEach(s => {
+    const vol = totalVol(s);
+    const isOpen = openSession === s.id;
+
+    const item = document.createElement('div');
+    item.className = 'session-item' + (isOpen ? ' open' : '');
+
+    const exCount = s.exercises?.length || 0;
+    item.innerHTML = `
+      <div class="session-head">
+        <div style="flex:1">
+          <div class="session-title">${s.muscle !== 'Tout' ? s.muscle : 'Entraînement'}</div>
+          <div class="session-meta">${fmtDate(s.date)} · ${exCount} exercice${exCount>1?'s':''}${vol>0?' · '+vol.toLocaleString('fr-FR')+' kg':''}
+          </div>
+        </div>
+        <span class="session-arrow">${isOpen ? '▲' : '▼'}</span>
+      </div>
+      <div class="session-body">
+        ${s.note ? `<div class="session-note">"${s.note}"</div>` : ''}
+        ${(s.exercises||[]).map(ex => {
+          const exPR = prs[ex.name];
+          const hasPR = exPR && ex.sets.some(set => parseFloat(set.weight) >= exPR.weight);
+          return `
+            <div class="ex-detail">
+              <div class="ex-detail-name">${ex.name}${hasPR ? '<span class="pr-badge">PR</span>' : ''}</div>
+              <div class="sets-chips">
+                ${ex.sets.map(s => `<span class="set-chip">${s.reps||'?'}×${s.weight||'0'}${ex.unit}</span>`).join('')}
+              </div>
+            </div>
+          `;
+        }).join('')}
+        <button class="btn-danger" data-del-session="${s.id}">Supprimer cette séance</button>
+      </div>
+    `;
+
+    item.querySelector('.session-head').addEventListener('click', () => {
+      openSession = isOpen ? null : s.id;
+      renderHistory();
+    });
+
+    const delBtn = item.querySelector(`[data-del-session]`);
+    if (delBtn) {
+      delBtn.addEventListener('click', e => {
+        e.stopPropagation();
+        if (confirm('Supprimer cette séance ?')) {
+          sessions = sessions.filter(x => x.id !== s.id);
+          save();
+          renderHistory();
+          updateCount();
+        }
+      });
+    }
+
+    v.appendChild(item);
+  });
+}
+
+// ── PRs VIEW ──────────────────────────────────────────────────────────────────
+function renderPRs() {
+  const v = document.getElementById('view-prs');
+  v.innerHTML = '';
+
+  const entries = Object.entries(prs).sort((a,b) => a[0].localeCompare(b[0]));
+
+  if (!entries.length) {
+    v.innerHTML = `<div class="empty"><div class="empty-icon">🏆</div>Tes PRs apparaîtront ici<br>après ta première séance.</div>`;
+    return;
+  }
+
+  v.innerHTML = `<p class="section-title">Meilleures performances par exercice</p>`;
+  entries.forEach(([name, pr]) => {
+    const el = document.createElement('div');
+    el.className = 'pr-item';
+    el.innerHTML = `
+      <div>
+        <div class="pr-name">${name}</div>
+        <div class="pr-date">le ${fmtDate(pr.date)}</div>
+      </div>
+      <div class="pr-val">
+        <span class="num">${pr.weight}</span><span class="unit">${pr.unit}</span>
+      </div>
+    `;
+    v.appendChild(el);
+  });
+}
+
+// ── STATS VIEW ────────────────────────────────────────────────────────────────
+function renderStats() {
+  const v = document.getElementById('view-stats');
+  v.innerHTML = '';
+
+  if (!sessions.length) {
+    v.innerHTML = `<div class="empty"><div class="empty-icon">📊</div>Les stats apparaîtront<br>après quelques séances !</div>`;
+    return;
+  }
+
+  const totalS   = sessions.length;
+  const totalEx  = sessions.reduce((a, s) => a + (s.exercises?.length||0), 0);
+  const totalSer = sessions.reduce((a, s) => a + (s.exercises||[]).reduce((b,e) => b+e.sets.length,0), 0);
+  const totalVol2 = sessions.reduce((a, s) => a + totalVol(s), 0);
+
+  // KPIs
+  const kpiGrid = document.createElement('div');
+  kpiGrid.className = 'kpi-grid';
+  [
+    ['🏋️', totalS, 'Séances'],
+    ['💪', totalEx, 'Exercices'],
+    ['🔁', totalSer, 'Séries'],
+    ['📦', (totalVol2/1000).toFixed(1)+'t', 'Volume total'],
+  ].forEach(([icon, val, label]) => {
+    const k = document.createElement('div');
+    k.className = 'kpi';
+    k.innerHTML = `<div class="kpi-icon">${icon}</div><div class="kpi-val">${val}</div><div class="kpi-label">${label}</div>`;
+    kpiGrid.appendChild(k);
+  });
+  v.appendChild(kpiGrid);
+
+  // Volume bar chart — dernières 6 séances
+  const recent = sessions.slice(0,6).reverse();
+  if (recent.length > 1) {
+    const chartCard = document.createElement('div');
+    chartCard.className = 'card';
+    const maxV = Math.max(...recent.map(s => totalVol(s)), 1);
+    const bars = recent.map((s, i) => {
+      const vol = totalVol(s);
+      const h = Math.max(Math.round((vol/maxV)*72), 4);
+      const d = new Date(s.date + 'T12:00:00');
+      const lbl = `${d.getDate()}/${d.getMonth()+1}`;
+      return `<div class="bar-wrap">
+        <div class="bar${i<recent.length-1?' dim':''}" style="height:${h}px" title="${vol} kg"></div>
+        <span class="bar-label">${lbl}</span>
+      </div>`;
+    }).join('');
+    chartCard.innerHTML = `<div class="section-title">Volume — 6 dernières séances</div><div class="chart-bars">${bars}</div>`;
+    v.appendChild(chartCard);
+  }
+
+  // Répartition musculaire
+  const byMuscle = {};
+  sessions.forEach(s => { const m = s.muscle||'Tout'; byMuscle[m] = (byMuscle[m]||0)+1; });
+  const sorted = Object.entries(byMuscle).sort((a,b) => b[1]-a[1]);
+
+  const mCard = document.createElement('div');
+  mCard.className = 'card';
+  mCard.innerHTML = `<div class="section-title">Répartition musculaire</div>`;
+  sorted.forEach(([m, count]) => {
+    const row = document.createElement('div');
+    row.className = 'muscle-row';
+    row.innerHTML = `
+      <span class="muscle-name">${m}</span>
+      <div class="muscle-bar-bg"><div class="muscle-bar-fill" style="width:${(count/totalS)*100}%"></div></div>
+      <span class="muscle-count">${count}</span>
+    `;
+    mCard.appendChild(row);
+  });
+  v.appendChild(mCard);
+}
+
+// ── Init ──────────────────────────────────────────────────────────────────────
+load();
+renderAll();
+</script>
+</body>
+</html>
